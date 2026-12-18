@@ -1,0 +1,75 @@
+{
+  "Comment": "MILAAP Seating Optimisation & Dynamic Re-Optimisation Workflow (AWS Step Functions)",
+  "StartAt": "LoadAndValidateProblem",
+  "States": {
+    "LoadAndValidateProblem": {
+      "Type": "Task",
+      "Resource": "${ValidateProblemLambdaArn}",
+      "Comment": "Loads event guests, tables, constraints, and previous plan from DynamoDB and checks optimistic concurrency version.",
+      "Next": "SolveSeatingPlan",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "MarkSolveFailed"
+        }
+      ]
+    },
+    "SolveSeatingPlan": {
+      "Type": "Task",
+      "Resource": "${SolverLambdaArn}",
+      "Comment": "Stateless Python + OR-Tools CP-SAT container Lambda that computes optimal/feasible table assignments and runs independent validation.",
+      "Next": "CheckSolverOutcome",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException", "Lambda.AWSLambdaException", "Lambda.TooManyRequestsException"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "MarkSolveFailed"
+        }
+      ]
+    },
+    "CheckSolverOutcome": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "And": [
+            {
+              "Or": [
+                { "Variable": "$.solverResult.status", "StringEquals": "OPTIMAL" },
+                { "Variable": "$.solverResult.status", "StringEquals": "FEASIBLE" }
+              ]
+            },
+            { "Variable": "$.solverResult.validation.valid", "BooleanEquals": true }
+          ],
+          "Next": "PersistPlanVersion"
+        }
+      ],
+      "Default": "RecordInfeasibleDiagnostics"
+    },
+    "PersistPlanVersion": {
+      "Type": "Task",
+      "Resource": "${PersistPlanLambdaArn}",
+      "Comment": "Writes immutable plan snapshot to DynamoDB using conditional current_plan_version check and logs CloudWatch metrics.",
+      "End": true
+    },
+    "RecordInfeasibleDiagnostics": {
+      "Type": "Task",
+      "Resource": "${PersistDiagnosticsLambdaArn}",
+      "Comment": "Persists INFEASIBLE/UNKNOWN diagnostic guidance without overwriting the active seating plan.",
+      "End": true
+    },
+    "MarkSolveFailed": {
+      "Type": "Fail",
+      "Error": "SeatingWorkflowError",
+      "Cause": "Seating optimisation workflow failed during validation or solver execution."
+    }
+  }
+}

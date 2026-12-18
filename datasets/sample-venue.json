@@ -1,0 +1,1004 @@
+{
+  "tables": [
+    {
+      "table_id": "tbl_001",
+      "event_id": "evt_winter_2026",
+      "label": "Table 1",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -26.2,
+        "y": -12.5
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 5,
+        "stage_visibility_score": 5,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_002",
+      "event_id": "evt_winter_2026",
+      "label": "Table 2",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -20.6,
+        "y": -12.5
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 5,
+        "stage_visibility_score": 5,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_003",
+      "event_id": "evt_winter_2026",
+      "label": "Table 3",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -15.0,
+        "y": -12.5
+      },
+      "attributes": {
+        "accessible": true,
+        "clear_route": true,
+        "warmth_score": 5,
+        "stage_visibility_score": 5,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_004",
+      "event_id": "evt_winter_2026",
+      "label": "Table 4",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -26.2,
+        "y": -7.2
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 5,
+        "stage_visibility_score": 5,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_005",
+      "event_id": "evt_winter_2026",
+      "label": "Table 5",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -20.6,
+        "y": -7.2
+      },
+      "attributes": {
+        "accessible": true,
+        "clear_route": true,
+        "warmth_score": 5,
+        "stage_visibility_score": 5,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_006",
+      "event_id": "evt_winter_2026",
+      "label": "Table 6",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -15.0,
+        "y": -7.2
+      },
+      "attributes": {
+        "accessible": true,
+        "clear_route": true,
+        "warmth_score": 5,
+        "stage_visibility_score": 5,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_007",
+      "event_id": "evt_winter_2026",
+      "label": "Table 7",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -26.2,
+        "y": -1.9
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 5,
+        "stage_visibility_score": 4,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_008",
+      "event_id": "evt_winter_2026",
+      "label": "Table 8",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -20.6,
+        "y": -1.9
+      },
+      "attributes": {
+        "accessible": true,
+        "clear_route": true,
+        "warmth_score": 5,
+        "stage_visibility_score": 4,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_009",
+      "event_id": "evt_winter_2026",
+      "label": "Table 9",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -15.0,
+        "y": -1.9
+      },
+      "attributes": {
+        "accessible": true,
+        "clear_route": true,
+        "warmth_score": 5,
+        "stage_visibility_score": 4,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_010",
+      "event_id": "evt_winter_2026",
+      "label": "Table 10",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -26.2,
+        "y": 3.4
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 5,
+        "stage_visibility_score": 4,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_011",
+      "event_id": "evt_winter_2026",
+      "label": "Table 11",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -20.6,
+        "y": 3.4
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 5,
+        "stage_visibility_score": 4,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_012",
+      "event_id": "evt_winter_2026",
+      "label": "Table 12",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -15.0,
+        "y": 3.4
+      },
+      "attributes": {
+        "accessible": true,
+        "clear_route": true,
+        "warmth_score": 5,
+        "stage_visibility_score": 4,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_013",
+      "event_id": "evt_winter_2026",
+      "label": "Table 13",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -26.2,
+        "y": 8.7
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 5,
+        "stage_visibility_score": 3,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_014",
+      "event_id": "evt_winter_2026",
+      "label": "Table 14",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -20.6,
+        "y": 8.7
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 5,
+        "stage_visibility_score": 3,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_015",
+      "event_id": "evt_winter_2026",
+      "label": "Table 15",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -15.0,
+        "y": 8.7
+      },
+      "attributes": {
+        "accessible": true,
+        "clear_route": true,
+        "warmth_score": 5,
+        "stage_visibility_score": 3,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_016",
+      "event_id": "evt_winter_2026",
+      "label": "Table 16",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -26.2,
+        "y": 14.0
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 5,
+        "stage_visibility_score": 3,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_017",
+      "event_id": "evt_winter_2026",
+      "label": "Table 17",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -20.6,
+        "y": 14.0
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 5,
+        "stage_visibility_score": 3,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_018",
+      "event_id": "evt_winter_2026",
+      "label": "Table 18",
+      "capacity": 8,
+      "zone": "heated_centre",
+      "position": {
+        "x": -15.0,
+        "y": 14.0
+      },
+      "attributes": {
+        "accessible": true,
+        "clear_route": true,
+        "warmth_score": 5,
+        "stage_visibility_score": 3,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_019",
+      "event_id": "evt_winter_2026",
+      "label": "Table 19",
+      "capacity": 10,
+      "zone": "warm_inner",
+      "position": {
+        "x": -7.8,
+        "y": -0.2
+      },
+      "attributes": {
+        "accessible": true,
+        "clear_route": true,
+        "warmth_score": 4,
+        "stage_visibility_score": 5,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_020",
+      "event_id": "evt_winter_2026",
+      "label": "Table 20",
+      "capacity": 10,
+      "zone": "warm_inner",
+      "position": {
+        "x": 7.8,
+        "y": -0.2
+      },
+      "attributes": {
+        "accessible": true,
+        "clear_route": true,
+        "warmth_score": 4,
+        "stage_visibility_score": 5,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_021",
+      "event_id": "evt_winter_2026",
+      "label": "Table 21",
+      "capacity": 10,
+      "zone": "warm_inner",
+      "position": {
+        "x": -7.8,
+        "y": 4.8
+      },
+      "attributes": {
+        "accessible": true,
+        "clear_route": true,
+        "warmth_score": 4,
+        "stage_visibility_score": 4,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_022",
+      "event_id": "evt_winter_2026",
+      "label": "Table 22",
+      "capacity": 10,
+      "zone": "warm_inner",
+      "position": {
+        "x": -4.0,
+        "y": 4.8
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 4,
+        "stage_visibility_score": 4,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_023",
+      "event_id": "evt_winter_2026",
+      "label": "Table 23",
+      "capacity": 10,
+      "zone": "warm_inner",
+      "position": {
+        "x": 4.0,
+        "y": 4.8
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 4,
+        "stage_visibility_score": 4,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_024",
+      "event_id": "evt_winter_2026",
+      "label": "Table 24",
+      "capacity": 10,
+      "zone": "warm_inner",
+      "position": {
+        "x": 7.8,
+        "y": 4.8
+      },
+      "attributes": {
+        "accessible": true,
+        "clear_route": true,
+        "warmth_score": 4,
+        "stage_visibility_score": 4,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_025",
+      "event_id": "evt_winter_2026",
+      "label": "Table 25",
+      "capacity": 10,
+      "zone": "warm_inner",
+      "position": {
+        "x": -7.8,
+        "y": 9.8
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 4,
+        "stage_visibility_score": 4,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_026",
+      "event_id": "evt_winter_2026",
+      "label": "Table 26",
+      "capacity": 10,
+      "zone": "warm_inner",
+      "position": {
+        "x": -4.0,
+        "y": 9.8
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 4,
+        "stage_visibility_score": 4,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_027",
+      "event_id": "evt_winter_2026",
+      "label": "Table 27",
+      "capacity": 10,
+      "zone": "warm_inner",
+      "position": {
+        "x": 4.0,
+        "y": 9.8
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 4,
+        "stage_visibility_score": 4,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_028",
+      "event_id": "evt_winter_2026",
+      "label": "Table 28",
+      "capacity": 10,
+      "zone": "warm_inner",
+      "position": {
+        "x": 7.8,
+        "y": 9.8
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 4,
+        "stage_visibility_score": 4,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_029",
+      "event_id": "evt_winter_2026",
+      "label": "Table 29",
+      "capacity": 10,
+      "zone": "warm_inner",
+      "position": {
+        "x": -7.8,
+        "y": 14.8
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 4,
+        "stage_visibility_score": 3,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_030",
+      "event_id": "evt_winter_2026",
+      "label": "Table 30",
+      "capacity": 10,
+      "zone": "warm_inner",
+      "position": {
+        "x": -4.0,
+        "y": 14.8
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 4,
+        "stage_visibility_score": 3,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_031",
+      "event_id": "evt_winter_2026",
+      "label": "Table 31",
+      "capacity": 10,
+      "zone": "warm_inner",
+      "position": {
+        "x": 4.0,
+        "y": 14.8
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 4,
+        "stage_visibility_score": 3,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_032",
+      "event_id": "evt_winter_2026",
+      "label": "Table 32",
+      "capacity": 10,
+      "zone": "warm_inner",
+      "position": {
+        "x": 7.8,
+        "y": 14.8
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 4,
+        "stage_visibility_score": 3,
+        "near_window": false,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_033",
+      "event_id": "evt_winter_2026",
+      "label": "Table 33",
+      "capacity": 8,
+      "zone": "near_window",
+      "position": {
+        "x": 15.0,
+        "y": -12.5
+      },
+      "attributes": {
+        "accessible": true,
+        "clear_route": true,
+        "warmth_score": 2,
+        "stage_visibility_score": 3,
+        "near_window": true,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_034",
+      "event_id": "evt_winter_2026",
+      "label": "Table 34",
+      "capacity": 8,
+      "zone": "near_window",
+      "position": {
+        "x": 20.6,
+        "y": -12.5
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 2,
+        "stage_visibility_score": 3,
+        "near_window": true,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_035",
+      "event_id": "evt_winter_2026",
+      "label": "Table 35",
+      "capacity": 8,
+      "zone": "near_window",
+      "position": {
+        "x": 26.2,
+        "y": -12.5
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 2,
+        "stage_visibility_score": 3,
+        "near_window": true,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_036",
+      "event_id": "evt_winter_2026",
+      "label": "Table 36",
+      "capacity": 8,
+      "zone": "near_window",
+      "position": {
+        "x": 15.0,
+        "y": -7.2
+      },
+      "attributes": {
+        "accessible": true,
+        "clear_route": true,
+        "warmth_score": 2,
+        "stage_visibility_score": 3,
+        "near_window": true,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_037",
+      "event_id": "evt_winter_2026",
+      "label": "Table 37",
+      "capacity": 8,
+      "zone": "near_window",
+      "position": {
+        "x": 20.6,
+        "y": -7.2
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 2,
+        "stage_visibility_score": 3,
+        "near_window": true,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_038",
+      "event_id": "evt_winter_2026",
+      "label": "Table 38",
+      "capacity": 8,
+      "zone": "near_window",
+      "position": {
+        "x": 26.2,
+        "y": -7.2
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 2,
+        "stage_visibility_score": 3,
+        "near_window": true,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_039",
+      "event_id": "evt_winter_2026",
+      "label": "Table 39",
+      "capacity": 8,
+      "zone": "near_window",
+      "position": {
+        "x": 15.0,
+        "y": -1.9
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 2,
+        "stage_visibility_score": 3,
+        "near_window": true,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_040",
+      "event_id": "evt_winter_2026",
+      "label": "Table 40",
+      "capacity": 8,
+      "zone": "near_window",
+      "position": {
+        "x": 20.6,
+        "y": -1.9
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 2,
+        "stage_visibility_score": 3,
+        "near_window": true,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_041",
+      "event_id": "evt_winter_2026",
+      "label": "Table 41",
+      "capacity": 8,
+      "zone": "near_window",
+      "position": {
+        "x": 26.2,
+        "y": -1.9
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 2,
+        "stage_visibility_score": 3,
+        "near_window": true,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_042",
+      "event_id": "evt_winter_2026",
+      "label": "Table 42",
+      "capacity": 8,
+      "zone": "near_window",
+      "position": {
+        "x": 15.0,
+        "y": 3.4
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 2,
+        "stage_visibility_score": 3,
+        "near_window": true,
+        "near_entrance": false
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_043",
+      "event_id": "evt_winter_2026",
+      "label": "Table 43",
+      "capacity": 10,
+      "zone": "near_entrance",
+      "position": {
+        "x": 20.6,
+        "y": 3.4
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 1,
+        "stage_visibility_score": 2,
+        "near_window": false,
+        "near_entrance": true
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_044",
+      "event_id": "evt_winter_2026",
+      "label": "Table 44",
+      "capacity": 10,
+      "zone": "near_entrance",
+      "position": {
+        "x": 26.2,
+        "y": 3.4
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 1,
+        "stage_visibility_score": 2,
+        "near_window": false,
+        "near_entrance": true
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_045",
+      "event_id": "evt_winter_2026",
+      "label": "Table 45",
+      "capacity": 10,
+      "zone": "near_entrance",
+      "position": {
+        "x": 15.0,
+        "y": 8.7
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 1,
+        "stage_visibility_score": 2,
+        "near_window": false,
+        "near_entrance": true
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_046",
+      "event_id": "evt_winter_2026",
+      "label": "Table 46",
+      "capacity": 10,
+      "zone": "near_entrance",
+      "position": {
+        "x": 20.6,
+        "y": 8.7
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 1,
+        "stage_visibility_score": 2,
+        "near_window": false,
+        "near_entrance": true
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_047",
+      "event_id": "evt_winter_2026",
+      "label": "Table 47",
+      "capacity": 10,
+      "zone": "near_entrance",
+      "position": {
+        "x": 26.2,
+        "y": 8.7
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 1,
+        "stage_visibility_score": 2,
+        "near_window": false,
+        "near_entrance": true
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_048",
+      "event_id": "evt_winter_2026",
+      "label": "Table 48",
+      "capacity": 10,
+      "zone": "near_entrance",
+      "position": {
+        "x": 15.0,
+        "y": 14.0
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 1,
+        "stage_visibility_score": 2,
+        "near_window": false,
+        "near_entrance": true
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_049",
+      "event_id": "evt_winter_2026",
+      "label": "Table 49",
+      "capacity": 10,
+      "zone": "near_entrance",
+      "position": {
+        "x": 20.6,
+        "y": 14.0
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 1,
+        "stage_visibility_score": 2,
+        "near_window": false,
+        "near_entrance": true
+      },
+      "active": true
+    },
+    {
+      "table_id": "tbl_050",
+      "event_id": "evt_winter_2026",
+      "label": "Table 50",
+      "capacity": 10,
+      "zone": "near_entrance",
+      "position": {
+        "x": 26.2,
+        "y": 14.0
+      },
+      "attributes": {
+        "accessible": false,
+        "clear_route": false,
+        "warmth_score": 1,
+        "stage_visibility_score": 2,
+        "near_window": false,
+        "near_entrance": true
+      },
+      "active": true
+    }
+  ]
+}
