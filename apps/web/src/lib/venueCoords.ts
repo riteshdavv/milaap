@@ -21,7 +21,7 @@ const LAYOUT_50: Array<[number, number]> = (() => {
   // 2. Center (14 tables: 2 flanking lower dance floor + 12 flanking entrance runner, exact 5.0m row spacing)
   coords.push([-7.8, -0.2], [7.8, -0.2]);
   const centerCols = [-7.8, -4.0, 4.0, 7.8];
-  const centerRows = [4.8, 9.8, 14.8];
+  const centerRows = [4.5, 9.1, 13.7];
   for (const cz of centerRows) {
     for (const cx of centerCols) {
       coords.push([cx, cz]);

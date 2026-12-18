@@ -22,3 +22,4 @@ apps/web/tsconfig.tsbuildinfo
 # Blender backups
 *.blend1
 *.blend2
+

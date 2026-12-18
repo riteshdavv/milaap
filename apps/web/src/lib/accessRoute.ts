@@ -65,24 +65,46 @@ export function buildAccessRoutes({
     const angle = (2 * Math.PI * (assign.seat_number - 1)) / table.capacity;
     const seatX = wx + 1.18 * Math.cos(angle);
     const seatZ = wz + 1.18 * Math.sin(angle);
-    const outX = wx + 1.75 * Math.cos(angle);
-    const outZ = wz + 1.75 * Math.sin(angle);
+    const outX = wx + 2.05 * Math.cos(angle);
+    const outZ = wz + 2.05 * Math.sin(angle);
     const aisleX = wx <= 0 ? -11.2 : 11.2;
     const aisleLabel = wx <= 0 ? "Left Clear Corridor" : "Right Clear Corridor";
 
-    const toEntranceCurve = buildRouteCurve([
+    // Only step straight to the aisle if this table is adjacent to the aisle AND the seat faces it
+    const isAdjacentCol =
+      Math.abs(Math.abs(wx) - 15.0) < 1.0 || Math.abs(Math.abs(wx) - 7.8) < 1.0;
+    const facesAisle = Math.abs(outX - aisleX) < Math.abs(wx - aisleX);
+
+    const exitFromSeatPts: THREE.Vector3[] = [
       new THREE.Vector3(seatX, 0, seatZ),
       new THREE.Vector3(outX, 0, outZ),
-      new THREE.Vector3(aisleX, 0, outZ),
-      new THREE.Vector3(aisleX, 0, 17.0),
-      new THREE.Vector3(0, 0, 17.0),
+    ];
+
+    if (isAdjacentCol && facesAisle) {
+      exitFromSeatPts.push(new THREE.Vector3(aisleX, 0, outZ));
+    } else {
+      // Route via the open walkway between table rows so we never pass under neighboring tables
+      const halfRowGap = Math.abs(wx) > 11.2 ? 2.65 : 2.3;
+      const corridorZ = outZ >= wz ? wz + halfRowGap : wz - halfRowGap;
+      const sideX = outX >= wx ? wx + 2.35 : wx - 2.35;
+      if (Math.abs(outZ - wz) < 1.4) {
+        exitFromSeatPts.push(new THREE.Vector3(sideX, 0, outZ));
+        exitFromSeatPts.push(new THREE.Vector3(sideX, 0, corridorZ));
+      } else {
+        exitFromSeatPts.push(new THREE.Vector3(outX, 0, corridorZ));
+      }
+      exitFromSeatPts.push(new THREE.Vector3(aisleX, 0, corridorZ));
+    }
+
+    const toEntranceCurve = buildRouteCurve([
+      ...exitFromSeatPts,
+      new THREE.Vector3(aisleX, 0, 17.4),
+      new THREE.Vector3(0, 0, 17.4),
       new THREE.Vector3(0, 0, 23.0),
     ]);
 
     const toStageCurve = buildRouteCurve([
-      new THREE.Vector3(seatX, 0, seatZ),
-      new THREE.Vector3(outX, 0, outZ),
-      new THREE.Vector3(aisleX, 0, outZ),
+      ...exitFromSeatPts,
       new THREE.Vector3(aisleX, 0, -15.5),
       new THREE.Vector3(0, 0, -15.5),
     ]);
@@ -90,9 +112,7 @@ export function buildAccessRoutes({
     const toReturnCurve = buildRouteCurve([
       new THREE.Vector3(0, 0, -15.5),
       new THREE.Vector3(aisleX, 0, -15.5),
-      new THREE.Vector3(aisleX, 0, outZ),
-      new THREE.Vector3(outX, 0, outZ),
-      new THREE.Vector3(seatX, 0, seatZ),
+      ...[...exitFromSeatPts].reverse(),
     ]);
 
     return {
@@ -129,8 +149,8 @@ export function buildAccessRoutes({
   // Fallback: venue-wide accessible spine before Optimise is run
   const toStageCurve = buildRouteCurve([
     new THREE.Vector3(0, 0, 22.5),
-    new THREE.Vector3(0, 0, 17.0),
-    new THREE.Vector3(-11.2, 0, 17.0),
+    new THREE.Vector3(0, 0, 17.4),
+    new THREE.Vector3(-11.2, 0, 17.4),
     new THREE.Vector3(-11.2, 0, -15.5),
     new THREE.Vector3(0, 0, -15.5),
   ]);
@@ -138,8 +158,8 @@ export function buildAccessRoutes({
   const toEntranceCurve = buildRouteCurve([
     new THREE.Vector3(0, 0, -15.5),
     new THREE.Vector3(11.2, 0, -15.5),
-    new THREE.Vector3(11.2, 0, 17.0),
-    new THREE.Vector3(0, 0, 17.0),
+    new THREE.Vector3(11.2, 0, 17.4),
+    new THREE.Vector3(0, 0, 17.4),
     new THREE.Vector3(0, 0, 22.5),
   ]);
 
