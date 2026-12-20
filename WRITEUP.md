@@ -1,20 +1,24 @@
 **Repository:** https://github.com/riteshdavv/milaap  
+**Live App:** https://milaap.amplify.app/  
 **Demo Video:** [FILL: Demo video URL]
-
----
 
 # MILAAP — Shaadi Seating Solver
 
+MILAAP seats 400 guests across 50 tables at a winter wedding in 10.7 s with 0 constraint violations. When a 5-guest family RSVPs late, it re-optimizes in 3.5 s while moving only 4 of 400 existing guests.
+
+![Winter mode with table inspector]([FILL: path or URL to Winter mode + table inspector screenshot])  
+![Late-RSVP re-solve result]([FILL: path or URL to Late-RSVP result screenshot])
+
 ## Problem
-Wedding planners and families running large Indian winter weddings face a coupled spatial and combinatorial seating problem. Across 400 guests and 50 tables, everyone competes for heated central tables while elders must stay away from draft-prone windows and entrances. Guests using wheelchairs require accessible tables with step-free corridors, feuding relatives cannot share tables, and families expect to sit together. Spreadsheets break down minutes before doors open when a family RSVPs late: manual edits trigger cascading table-capacity overflows or force dozens of already-seated guests to move.
+Wedding planners and families running large Indian winter weddings face a coupled spatial and combinatorial seating problem. Across 400 guests and 50 tables, everyone competes for heated central tables while elders must stay away from draft-prone windows and entrances. Guests using wheelchairs require accessible tables with step-free corridors, feuding relatives cannot share tables, and families expect to sit together. Spreadsheets break down minutes before doors open when a family RSVPs late: manual edits trigger cascading capacity overflows or force dozens of already-seated guests to move.
 
 ## What We Built
 MILAAP pairs an interactive 3D venue with an exact constraint solver and natural-language rule parsing:
 
-- **3D Venue & Overlays (`apps/web`):** Built with Next.js 15 and React Three Fiber, the 50-table *Royal Winter Pavilion* provides `Normal`, `Winter` (thermal/draft zones: `heated_centre`, `warm_inner`, `near_window`, `near_entrance`), `Access` (`WheelchairRoutePath` step-free corridor routing), and `Seating` modes.
-- **CP-SAT Solver & Validator (`services/solver`):** Uses Google OR-Tools CP-SAT with hard constraints for table capacity, conflict separation (`cannot_share_table`), must-sit groups (`must_share_table`), wheelchair/clear-route eligibility, locked seats, and zone exclusions (keeping grandparents off `near_window` and `near_entrance` tables). Soft objectives weight warmth shortfall, stage visibility, group cohesion, proximity, conflict-pair spatial distance (>16 m), and seat-movement penalties. Every solution is checked by an independent validator (`validation.py`), and contradictions surface structured explanations (`diagnostics.py`).
-- **Natural-Language Rules (`/api/interpret`):** Translates plain-English requests into typed `ConstraintRule` proposals using **Groq or OpenRouter** (not AWS) with a deterministic keyword fallback, then sanitizes every `guest_id`, `table_id`, and `zone` against the live roster.
-- **Late RSVP Re-Solve & Exports:** `LateRsvpModal` adds late guests and re-optimizes while penalizing moves (`WEIGHT_MOVEMENT` 40–250). On the 400-guest scenario (`datasets/winter_wedding_400.json`), the initial solve finishes in 10.7 s (`FEASIBLE`, 0 violations), and a 5-guest late RSVP re-solves in 3.5 s (`OPTIMAL`, 4 existing guests moved, 0 violations). All 9 solver `pytest` tests pass. Planners can import CSVs and export CSV rosters, JSON snapshots, SVG floor plans, and printable plan-and-roster views.
+- **3D Venue & Overlays (`apps/web`):** Built with Next.js 15 and React Three Fiber, the 50-table *Royal Winter Pavilion* provides Winter thermal/draft zone overlays, Access mode with step-free wheelchair corridor routing, and click-to-inspect table panels.
+- **CP-SAT Solver & Validator (`services/solver`):** Uses Google OR-Tools CP-SAT with hard constraints for table capacity, conflict separation, must-sit groups, wheelchair eligibility, locked seats, and keeping grandparents off draft-prone window and entrance tables. Soft objectives weight warmth shortfall, stage visibility, group cohesion, proximity, conflict-pair distance (>16 m), and seat-movement penalties. Every plan is verified by `services/solver/validation.py`, and contradictions surface structured explanations from `services/solver/diagnostics.py`.
+- **Natural-Language Rules (`/api/interpret`):** Filters and compacts the 400-guest roster to up to 60 query-matched and accessibility-priority guests, then translates plain-English requests into structured rules via **Groq or OpenRouter** (not AWS) with a deterministic fallback and strict ID/zone validation.
+- **Late RSVP Re-Solve & Exports:** Adding late guests re-optimizes while penalizing seat changes. On `datasets/winter_wedding_400.json`, the initial 400-guest solve takes 10.7 s (0 violations), and a 5-guest late RSVP re-solves in 3.5 s with 4 existing guests moved (0 violations); all 9 solver `pytest` tests pass. Planners can import CSVs and export CSV rosters, JSON snapshots, SVG floor plans, and printable plan-and-roster views.
 
 ## Where AWS Fits
 ```text
@@ -25,10 +29,17 @@ Next.js (Amplify Gen 3) ──▶ /api/solve ──▶ Lambda Container (OR-Tool
                                      Validate ─▶ Solve ─▶ Persist (DynamoDB + CloudWatch)
 ```
 
-- **AWS Amplify Hosting (`apps/web/amplify.jsonc`):** Configured with `@aws-amplifygen3/adapter-nextjs` to build and host the Next.js frontend. [FILL: Confirm whether Amplify hosting is deployed live.]
-- **AWS Lambda Container (`services/solver/Dockerfile`, `handler.py`):** Built on `public.ecr.aws/lambda/python:3.11` with OR-Tools CP-SAT. `/api/solve` calls `SOLVER_LAMBDA_URL` when configured and falls back to local Python `.venv` locally. [FILL: Confirm whether the Lambda container is deployed and `SOLVER_LAMBDA_URL` is set.]
-- **AWS Step Functions (`infrastructure/seating_workflow.asl.json`):** Designed state machine (`LoadAndValidateProblem` → `SolveSeatingPlan` → `CheckSolverOutcome` → `PersistPlanVersion` / `RecordInfeasibleDiagnostics`); mirrored as `workflow_trace` in `/api/solve` and `ArchitectureModal`.
-- **Amazon DynamoDB & CloudWatch:** Designed in `seating_workflow.asl.json` (optimistic concurrency `current_plan_version` snapshots) and structured JSON logging in `handler.py`; not yet provisioned via IaC in the repo.
+- **AWS Amplify Hosting (`apps/web/amplify.jsonc`, `/api/dataset`):** Configured with `@aws-amplifygen3/adapter-nextjs` and deployed live at https://milaap.amplify.app/, with `/api/dataset` bundling `winter_wedding_400.json` for serverless execution.
+- **AWS Lambda Container (`services/solver/Dockerfile`, `services/solver/handler.py`):** Built on `public.ecr.aws/lambda/python:3.11` with OR-Tools CP-SAT and deployed behind a Lambda Function URL (`SOLVER_LAMBDA_URL`). `handler.py` unwraps Function URL HTTP envelopes, and `/api/solve` invokes it with an 18–20 s time limit (falling back to local Python `.venv` when unset).
+- **AWS Step Functions (`infrastructure/seating_workflow.asl.json`):** Designed state machine (`LoadAndValidateProblem` → `SolveSeatingPlan` → `CheckSolverOutcome` → `PersistPlanVersion` / `RecordInfeasibleDiagnostics`), mirrored as `workflow_trace` in `/api/solve` and the UI's AWS Proof drawer.
+- **Amazon DynamoDB & CloudWatch:** Designed in `seating_workflow.asl.json` (optimistic concurrency plan snapshots) and structured JSON logging in `handler.py`; not yet provisioned via IaC in the repo.
+
+## Run It
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r services/solver/requirements.txt && pytest -q
+cd apps/web && npm install && npm run dev
+```
 
 ## Challenges and What's Next
 In `infrastructure/seating_workflow.asl.json`, only `SolveSeatingPlan` has a handler (`handler.lambda_handler`), while the validate and persist Lambdas and DynamoDB tables are not yet provisioned in IaC. Next, we will deploy the full Step Functions + DynamoDB stack via SAM/CDK and evaluate Amazon Bedrock for `/api/interpret`.
