@@ -7,7 +7,11 @@ from typing import Any
 
 from ortools.sat.python import cp_model
 
-from validation import _normalize_zone_constraints, is_guest_eligible_for_table
+from validation import (
+    _normalize_table_constraints,
+    _normalize_zone_constraints,
+    is_guest_eligible_for_table,
+)
 
 
 @dataclass
@@ -36,6 +40,7 @@ def build_seating_model(problem: dict[str, Any]) -> SeatingModelContext:
     table_map = {t["table_id"]: t for t in tables}
 
     req_zones, avoid_zones = _normalize_zone_constraints(constraints)
+    req_tables, avoid_tables = _normalize_table_constraints(constraints)
 
     x: dict[tuple[str, str], cp_model.IntVar] = {}
     eligible_tables: dict[str, list[str]] = {g["guest_id"]: [] for g in guests}
@@ -46,7 +51,12 @@ def build_seating_model(problem: dict[str, Any]) -> SeatingModelContext:
         for t in tables:
             tid = t["table_id"]
             ok, _ = is_guest_eligible_for_table(
-                g, t, req_zones.get(gid), avoid_zones.get(gid)
+                g,
+                t,
+                req_zones.get(gid),
+                avoid_zones.get(gid),
+                req_tables.get(gid),
+                avoid_tables.get(gid),
             )
             if ok:
                 var = model.new_bool_var(f"x_{gid}_{tid}")

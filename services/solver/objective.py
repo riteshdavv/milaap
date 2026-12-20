@@ -74,9 +74,11 @@ def add_soft_objective(
             if gid and tid:
                 prev_table_by_guest[gid] = tid
 
-    # Soft zone preferences from constraints
+    # Soft zone & table preferences from constraints
     soft_prefer_zones: dict[str, set[str]] = defaultdict(set)
     soft_avoid_zones: dict[str, set[str]] = defaultdict(set)
+    soft_assign_tables: dict[str, set[str]] = defaultdict(set)
+    soft_avoid_tables: dict[str, set[str]] = defaultdict(set)
     soft_near_pairs: set[tuple[str, str]] = set()
     active_ids = set(ctx.guest_map.keys())
     conflict_pairs = extract_conflict_pairs(ctx.guests, ctx.constraints)
@@ -88,6 +90,7 @@ def add_soft_objective(
             continue
         ctype = con.get("type")
         zone = con.get("zone")
+        table_id = con.get("table_id")
         gids = [gid for gid in con.get("guest_ids", []) if gid in active_ids]
         if ctype == "prefer_zone" and zone:
             for gid in gids:
@@ -95,6 +98,12 @@ def add_soft_objective(
         elif ctype == "avoid_zone" and zone:
             for gid in gids:
                 soft_avoid_zones[gid].add(zone)
+        elif ctype == "assign_table" and table_id:
+            for gid in gids:
+                soft_assign_tables[gid].add(table_id)
+        elif ctype == "avoid_table" and table_id:
+            for gid in gids:
+                soft_avoid_tables[gid].add(table_id)
         elif ctype == "prefer_near":
             for i in range(len(gids)):
                 for j in range(i + 1, len(gids)):
@@ -140,6 +149,10 @@ def add_soft_objective(
                 cost += WEIGHT_ZONE_PREF
             if gid in soft_avoid_zones and zone in soft_avoid_zones[gid]:
                 cost += WEIGHT_ZONE_PREF
+            if gid in soft_assign_tables and tid not in soft_assign_tables[gid]:
+                cost += WEIGHT_ZONE_PREF * 2
+            if gid in soft_avoid_tables and tid in soft_avoid_tables[gid]:
+                cost += WEIGHT_ZONE_PREF * 2
 
             if prev_tid is not None and tid != prev_tid:
                 cost += move_w

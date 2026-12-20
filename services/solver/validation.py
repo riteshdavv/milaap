@@ -33,11 +33,36 @@ def _normalize_zone_constraints(
     return required_zones, avoided_zones
 
 
+def _normalize_table_constraints(
+    constraints: list[dict[str, Any]],
+) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+    """Return hard required_tables and hard avoided_tables per guest_id."""
+    required_tables: dict[str, set[str]] = defaultdict(set)
+    avoided_tables: dict[str, set[str]] = defaultdict(set)
+    for con in constraints:
+        if not con.get("enabled", True):
+            continue
+        if con.get("priority") != "hard":
+            continue
+        tid = con.get("table_id")
+        if not tid:
+            continue
+        ctype = con.get("type")
+        for gid in con.get("guest_ids", []):
+            if ctype == "assign_table":
+                required_tables[gid].add(tid)
+            elif ctype == "avoid_table":
+                avoided_tables[gid].add(tid)
+    return required_tables, avoided_tables
+
+
 def is_guest_eligible_for_table(
     guest: dict[str, Any],
     table: dict[str, Any],
     required_zones: set[str] | None = None,
     avoided_zones: set[str] | None = None,
+    required_tables: set[str] | None = None,
+    avoided_tables: set[str] | None = None,
 ) -> tuple[bool, str | None]:
     """Check whether a guest is allowed at a table under hard rules."""
     if not table.get("active", True):
@@ -58,6 +83,12 @@ def is_guest_eligible_for_table(
         return False, f"Table {table['table_id']} zone '{zone}' not in required zones {sorted(required_zones)}"
     if avoided_zones and zone in avoided_zones:
         return False, f"Table {table['table_id']} zone '{zone}' is hard-avoided"
+
+    tid = table["table_id"]
+    if required_tables and tid not in required_tables:
+        return False, f"Guest is hard-assigned to table(s) {sorted(required_tables)}"
+    if avoided_tables and tid in avoided_tables:
+        return False, f"Table {tid} is hard-avoided"
 
     return True, None
 
@@ -215,8 +246,9 @@ def validate_plan(problem: dict[str, Any], assignments: list[dict[str, Any]]) ->
             "conflicts": conflict_hits,
         })
 
-    # 4. Accessibility and hard zone restrictions
+    # 4. Accessibility, hard zone, and hard table restrictions
     req_zones, avoid_zones = _normalize_zone_constraints(constraints)
+    req_tables, avoid_tables = _normalize_table_constraints(constraints)
     accessibility_hits = []
     for gid, tids in guest_assignments.items():
         if not tids:
@@ -227,6 +259,8 @@ def validate_plan(problem: dict[str, Any], assignments: list[dict[str, Any]]) ->
             table_map[tid],
             req_zones.get(gid),
             avoid_zones.get(gid),
+            req_tables.get(gid),
+            avoid_tables.get(gid),
         )
         if not ok:
             accessibility_hits.append({"guest_id": gid, "table_id": tid, "reason": reason})
