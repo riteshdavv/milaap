@@ -258,12 +258,51 @@ export async function POST(req: Request) {
       tableByGuest.set(a.guest_id, a.table_id);
     }
 
-    const compactRoster = guests
-      .filter((g) => g.active !== false)
+    const stopWords = new Set([
+      "the", "and", "for", "with", "from", "into", "near", "away", "keep", "move",
+      "put", "seat", "sit", "table", "tables", "zone", "guest", "guests", "must",
+      "should", "not", "never", "please", "their", "them", "they", "same", "different",
+      "separate", "apart", "together", "heated", "centre", "center", "warm", "window",
+      "entrance", "accessible", "wheelchair", "prefer", "avoid", "family",
+    ]);
+    const tokens = Array.from(
+      new Set(
+        instruction
+          .toLowerCase()
+          .split(/[^a-z0-9_]+/)
+          .filter((t) => t.length >= 2 && !stopWords.has(t))
+      )
+    );
+
+    const activeGuests = guests.filter((g) => g.active !== false);
+    const matchedGuests = activeGuests.filter((g) => {
+      const hay = `${g.guest_id} ${g.name} ${g.group_id}`.toLowerCase();
+      return tokens.some((tok) => hay.includes(tok));
+    });
+    const seenIds = new Set(matchedGuests.map((g) => g.guest_id));
+    const selectedGuests = [...matchedGuests];
+    // Prioritize guests with accessibility needs so general wheelchair queries never miss them
+    for (const g of activeGuests) {
+      if (selectedGuests.length >= 60) break;
+      if (g.accessibility?.requires_accessible_table && !seenIds.has(g.guest_id)) {
+        seenIds.add(g.guest_id);
+        selectedGuests.push(g);
+      }
+    }
+    for (const g of activeGuests) {
+      if (selectedGuests.length >= 60) break;
+      if (!seenIds.has(g.guest_id)) {
+        seenIds.add(g.guest_id);
+        selectedGuests.push(g);
+      }
+    }
+
+    const compactRoster = selectedGuests
+      .slice(0, 60)
       .map((g) => {
         const curTable = tableByGuest.get(g.guest_id) ?? "unseated";
-        const acc = g.accessibility?.requires_accessible_table ? " | accessible_req" : "";
-        return `${g.guest_id} | ${g.name} | ${g.group_id} | table:${curTable}${acc}`;
+        const acc = g.accessibility?.requires_accessible_table ? "|acc_req" : "";
+        return `${g.guest_id}|${g.name}|${g.group_id}|${curTable}${acc}`;
       })
       .join("\n");
 
@@ -271,8 +310,8 @@ export async function POST(req: Request) {
       .filter((t) => t.active !== false)
       .map(
         (t) =>
-          `${t.table_id} | ${t.label} | zone:${t.zone} | cap:${t.capacity}${
-            t.attributes?.accessible ? " | accessible" : ""
+          `${t.table_id}|${t.label}|${t.zone}|c${t.capacity}${
+            t.attributes?.accessible ? "|acc" : ""
           }`
       )
       .join("\n");
