@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Play,
   Pause,
@@ -10,7 +10,7 @@ import {
   CornerUpRight,
   MapPin,
   X,
-  Sparkles,
+  MessageSquareText,
   Users,
   UserPlus,
   GitBranch,
@@ -51,10 +51,12 @@ export function HUD() {
   const activeDrawer = useExperienceStore((s) => s.activeDrawer);
   const setActiveDrawer = useExperienceStore((s) => s.setActiveDrawer);
   const setVenueMode = useExperienceStore((s) => s.setVenueMode);
+  const inspectTable = useExperienceStore((s) => s.inspectTable);
   const hasSeenWinterWalkthrough = useExperienceStore((s) => s.hasSeenWinterWalkthrough);
   const markWinterWalkthroughSeen = useExperienceStore((s) => s.markWinterWalkthroughSeen);
   const returnToOverview = useExperienceStore((s) => s.returnToOverview);
   const activeAccessGuestId = useExperienceStore((s) => s.activeAccessGuestId);
+  const setActiveAccessGuestId = useExperienceStore((s) => s.setActiveAccessGuestId);
   const navPlaying = useExperienceStore((s) => s.navPlaying);
   const navTarget = useExperienceStore((s) => s.navTarget);
   const navProgress = useExperienceStore((s) => s.navProgress);
@@ -78,7 +80,6 @@ export function HUD() {
   const [dataMenuOpen, setDataMenuOpen] = useState(false);
   const [lateRsvpOpen, setLateRsvpOpen] = useState(false);
   const [csvImportOpen, setCsvImportOpen] = useState(false);
-  const [inspectHintDismissed, setInspectHintDismissed] = useState(false);
 
   const startSequence = useDialogueStore((s) => s.startSequence);
   const dialogueActive = useDialogueStore((s) => s.active);
@@ -90,6 +91,36 @@ export function HUD() {
     if (venueMode !== "accessibility") return null;
     return buildAccessRoutes({ activeAccessGuestId, guests, tables, assignments });
   }, [venueMode, activeAccessGuestId, guests, tables, assignments]);
+
+  // Escape in Access mode: 1st press stops follow-cam to 2D overview, 2nd press closes path & inspects seat's table
+  useEffect(() => {
+    if (venueMode !== "accessibility" || dialogueActive) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (navPlaying || navProgress > 0) {
+        stopNavigation();
+        return;
+      }
+      const targetTableId = navInfo?.table?.table_id ?? null;
+      setActiveAccessGuestId(null);
+      setVenueMode("seating");
+      if (targetTableId) {
+        inspectTable(targetTableId);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    venueMode,
+    dialogueActive,
+    navPlaying,
+    navProgress,
+    navInfo,
+    stopNavigation,
+    setActiveAccessGuestId,
+    setVenueMode,
+    inspectTable,
+  ]);
 
   if (scene === "opening") return null;
 
@@ -228,7 +259,7 @@ export function HUD() {
                   : ""
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <MessageSquareText className="w-3.5 h-3.5" />
               <span>Assistant</span>
             </button>
 
@@ -433,26 +464,6 @@ export function HUD() {
         </div>
       )}
 
-      {/* Post-Optimise Hint: Click a table to inspect 3D view */}
-      {planVersion > 0 &&
-        !dialogueActive &&
-        cameraMode !== "inspection" &&
-        venueMode !== "accessibility" &&
-        !inspectHintDismissed && (
-          <div className="fixed top-20 left-1/2 -translate-x-1/2 z-20 pointer-events-auto flex items-center gap-2.5 px-4 py-2 rounded-full bg-zinc-950/90 border border-amber-300/35 shadow-[0_8px_28px_rgba(0,0,0,0.55)] text-xs text-amber-100">
-            <span className="h-2 w-2 rounded-full bg-amber-300 animate-pulse" />
-            <span>Click any table to inspect 3D view</span>
-            <button
-              type="button"
-              onClick={() => setInspectHintDismissed(true)}
-              aria-label="Dismiss hint"
-              className="p-0.5 rounded-full text-zinc-400 hover:text-white transition-colors"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
-
       {/* Google Maps Turn-by-Turn Navigation Card (Access mode) */}
       {venueMode === "accessibility" && !dialogueActive && navInfo && (() => {
         const steps =
@@ -467,6 +478,12 @@ export function HUD() {
             : navTarget === "return"
               ? navInfo.returnDistM
               : navInfo.entranceDistM;
+        const minClearance =
+          navTarget === "stage"
+            ? navInfo.stageClearanceM
+            : navTarget === "return"
+              ? navInfo.returnClearanceM
+              : navInfo.entranceClearanceM;
         const remainingM = Math.max(0, Math.round(totalDist * (1 - navProgress)));
         const currentStep = [...steps].reverse().find((s) => navProgress >= s.at) ?? steps[0];
         const StepIcon =
@@ -492,22 +509,35 @@ export function HUD() {
                   </div>
                   <div className="text-xs text-emerald-100/90 mt-0.5">
                     {navProgress >= 0.98
-                      ? "Clear 1.5m route verified"
+                      ? `${totalDist}m route · ${minClearance}m min clearance`
                       : `${remainingM}m remaining · ${navInfo.guest ? navInfo.guest.name : "Venue Spine"}`}
                   </div>
                 </div>
               </div>
 
-              {(navPlaying || navProgress > 0) && (
-                <button
-                  type="button"
-                  onClick={stopNavigation}
-                  title="Exit Navigation & Return to 2D Overview"
-                  className="p-1.5 rounded-lg text-emerald-100/85 hover:text-white hover:bg-white/15 transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  if (navPlaying || navProgress > 0) {
+                    stopNavigation();
+                    return;
+                  }
+                  const targetTableId = navInfo?.table?.table_id ?? null;
+                  setActiveAccessGuestId(null);
+                  setVenueMode("seating");
+                  if (targetTableId) {
+                    inspectTable(targetTableId);
+                  }
+                }}
+                title={
+                  navPlaying || navProgress > 0
+                    ? "Exit Navigation & Show Full 2D Route"
+                    : "Close Path & Inspect Table"
+                }
+                className="p-1.5 rounded-lg text-emerald-100/85 hover:text-white hover:bg-white/15 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
             {/* Bottom destination switcher & playback controls */}

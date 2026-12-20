@@ -29,10 +29,15 @@ export function GuestDirectory() {
         if (q && !g.name.toLowerCase().includes(q) && !g.group_id.toLowerCase().includes(q)) {
           return false;
         }
-        if (filter === "wheelchair") return g.accessibility.requires_accessible_table;
+        if (filter === "wheelchair") {
+          return (
+            g.accessibility.requires_accessible_table ||
+            g.accessibility.requires_clear_route
+          );
+        }
         if (filter === "warmth") return g.preferences.warmth === "high";
         if (filter === "locked") return Boolean(g.locked_table_id);
-        if (filter === "late") return g.group_id === "family_late_rsvp";
+        if (filter === "late") return g.group_id.startsWith("family_late_rsvp");
         return true;
       })
       .slice(0, 80);
@@ -102,7 +107,8 @@ export function GuestDirectory() {
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs font-medium text-ivory truncate">{g.name}</span>
                   {g.locked_table_id && <Lock className="w-3 h-3 text-champagne shrink-0" />}
-                  {g.accessibility.requires_accessible_table && (
+                  {(g.accessibility.requires_accessible_table ||
+                    g.accessibility.requires_clear_route) && (
                     <Accessibility className="w-3 h-3 text-winter shrink-0" />
                   )}
                 </div>
