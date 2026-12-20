@@ -17,9 +17,9 @@ export const CHARACTERS: Record<
     role: "Lead Event Organizer",
     accentColor: "#D9B982",
     portraits: {
-      happy: "/assets/characters/ananya/happy.png",
-      worried: "/assets/characters/ananya/worried.png",
-      neutral: "/assets/characters/ananya/happy.png",
+      happy: "/assets/characters/ananya/happy.webp",
+      worried: "/assets/characters/ananya/worried.webp",
+      neutral: "/assets/characters/ananya/happy.webp",
     },
   },
   kabir: {
@@ -28,9 +28,9 @@ export const CHARACTERS: Record<
     role: "Venue Coordinator",
     accentColor: "#7795B5",
     portraits: {
-      neutral: "/assets/characters/kabir/neutral.png",
-      happy: "/assets/characters/kabir/neutral.png",
-      worried: "/assets/characters/kabir/neutral.png",
+      neutral: "/assets/characters/kabir/neutral.webp",
+      happy: "/assets/characters/kabir/neutral.webp",
+      worried: "/assets/characters/kabir/neutral.webp",
     },
   },
   meera: {
@@ -39,9 +39,9 @@ export const CHARACTERS: Record<
     role: "Family Representative",
     accentColor: "#A85D53",
     portraits: {
-      neutral: "/assets/characters/meera/neutral.png",
-      happy: "/assets/characters/meera/neutral.png",
-      worried: "/assets/characters/meera/neutral.png",
+      neutral: "/assets/characters/meera/neutral.webp",
+      happy: "/assets/characters/meera/neutral.webp",
+      worried: "/assets/characters/meera/neutral.webp",
     },
   },
 };

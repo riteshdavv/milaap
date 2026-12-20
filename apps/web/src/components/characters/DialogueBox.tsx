@@ -80,6 +80,18 @@ export function DialogueBox() {
   const [displayedCount, setDisplayedCount] = useState(0);
   const [imgError, setImgError] = useState(false);
 
+  // Preload all character portraits once on mount so dialogue switches are instant
+  useEffect(() => {
+    const urls = new Set<string>();
+    Object.values(CHARACTERS).forEach((char) => {
+      Object.values(char.portraits).forEach((url) => urls.add(url));
+    });
+    urls.forEach((url) => {
+      const img = new window.Image();
+      img.src = url;
+    });
+  }, []);
+
   useEffect(() => {
     setDisplayedCount(0);
     setImgError(false);
