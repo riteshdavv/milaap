@@ -62,10 +62,30 @@ async function runLambdaSolver(
   lambdaUrl: string,
   problem: unknown
 ): Promise<Record<string, unknown>> {
+  const payload =
+    problem && typeof problem === "object"
+      ? {
+          ...(problem as Record<string, unknown>),
+          options: {
+            ...((problem as { options?: Record<string, unknown> }).options ?? {}),
+            time_limit_seconds: Math.min(
+              20,
+              Math.max(
+                18,
+                Number(
+                  (problem as { options?: { time_limit_seconds?: number } }).options
+                    ?.time_limit_seconds ?? 18
+                )
+              )
+            ),
+          },
+        }
+      : problem;
+
   const res = await fetch(lambdaUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ problem }),
+    body: JSON.stringify({ problem: payload }),
   });
   const text = await res.text();
   if (!res.ok) {

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { Assignment, ConstraintRule, Guest, VenueTable, ZoneType } from "@/types/milaap";
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
+const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
 
