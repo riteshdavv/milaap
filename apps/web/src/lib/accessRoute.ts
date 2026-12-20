@@ -29,6 +29,35 @@ export type BuiltAccessRoute = {
 };
 
 const TABLE_CHAIR_RADIUS = 1.55;
+const HEATER_CLEAR_RADIUS = 0.65;
+
+/** World (x, z) positions of the 4 brass patio heaters in VenueEnvironment.tsx. */
+export const PATIO_HEATER_POSITIONS: ReadonlyArray<readonly [number, number]> = [
+  [-23.4, -4.5],
+  [-17.8, -4.5],
+  [-23.4, 6.0],
+  [-17.8, 6.0],
+];
+
+function isWalkwayBlockedByHeater(startX: number, endX: number, z: number): boolean {
+  const minX = Math.min(startX, endX) - 1.2;
+  const maxX = Math.max(startX, endX) + 1.2;
+  return PATIO_HEATER_POSITIONS.some(
+    ([hx, hz]) => Math.abs(z - hz) < 1.8 && hx >= minX && hx <= maxX
+  );
+}
+
+function minHeaterDistAlongVertical(x: number, z1: number, z2: number): number {
+  const minZ = Math.min(z1, z2);
+  const maxZ = Math.max(z1, z2);
+  let best = Infinity;
+  for (const [hx, hz] of PATIO_HEATER_POSITIONS) {
+    const clampedZ = Math.max(minZ, Math.min(maxZ, hz));
+    const d = Math.hypot(x - hx, clampedZ - hz);
+    if (d < best) best = d;
+  }
+  return best;
+}
 
 /** Compute real minimum corridor clearance (m) along the non-seat portion of a route. */
 function computeMinClearanceM(
@@ -43,6 +72,12 @@ function computeMinClearanceM(
     const pt = curve.getPointAt(i / samples);
     for (const [wx, , wz] of tablePositions) {
       const dist = Math.hypot(pt.x - wx, pt.z - wz) - TABLE_CHAIR_RADIUS;
+      if (dist < minHalfClearance) {
+        minHalfClearance = dist;
+      }
+    }
+    for (const [hx, hz] of PATIO_HEATER_POSITIONS) {
+      const dist = Math.hypot(pt.x - hx, pt.z - hz) - HEATER_CLEAR_RADIUS;
       if (dist < minHalfClearance) {
         minHalfClearance = dist;
       }
@@ -111,12 +146,37 @@ export function buildAccessRoutes({
     if (isAdjacentCol && facesAisle) {
       exitFromSeatPts.push(new THREE.Vector3(aisleX, 0, outZ));
     } else {
-      // Route via the open walkway between table rows so we never pass under neighboring tables
+      // Route via an open, heater-free walkway between table rows so we never hit tables or patio heaters
       const halfRowGap = Math.abs(wx) > 11.2 ? 2.65 : 2.3;
-      const corridorZ = outZ >= wz ? wz + halfRowGap : wz - halfRowGap;
-      const sideX = outX >= wx ? wx + 2.35 : wx - 2.35;
-      if (Math.abs(outZ - wz) < 1.4) {
-        exitFromSeatPts.push(new THREE.Vector3(sideX, 0, outZ));
+      const primaryZ = outZ >= wz ? wz + halfRowGap : wz - halfRowGap;
+      const altZ = outZ >= wz ? wz - halfRowGap : wz + halfRowGap;
+      const corridorZ =
+        isWalkwayBlockedByHeater(wx, aisleX, primaryZ) &&
+        !isWalkwayBlockedByHeater(wx, aisleX, altZ)
+          ? altZ
+          : primaryZ;
+
+      const needsWrapAround =
+        Math.abs(outZ - wz) < 1.4 ||
+        Math.sign(corridorZ - wz) !== Math.sign(outZ - wz);
+
+      if (needsWrapAround) {
+        const towardAisleX = wx + (aisleX > wx ? 2.15 : -2.15);
+        const awayAisleX = wx - (aisleX > wx ? 2.15 : -2.15);
+        const sideX =
+          minHeaterDistAlongVertical(towardAisleX, outZ, corridorZ) >=
+          minHeaterDistAlongVertical(awayAisleX, outZ, corridorZ)
+            ? towardAisleX
+            : awayAisleX;
+
+        if (Math.sign(outZ - wz) !== Math.sign(corridorZ - wz) && Math.abs(outZ - wz) >= 1.4) {
+          // Step laterally clear of the table before crossing to the opposite row walkway
+          const clearZ = outZ >= wz ? wz + 2.05 : wz - 2.05;
+          exitFromSeatPts.push(new THREE.Vector3(outX, 0, clearZ));
+          exitFromSeatPts.push(new THREE.Vector3(sideX, 0, clearZ));
+        } else {
+          exitFromSeatPts.push(new THREE.Vector3(sideX, 0, outZ));
+        }
         exitFromSeatPts.push(new THREE.Vector3(sideX, 0, corridorZ));
       } else {
         exitFromSeatPts.push(new THREE.Vector3(outX, 0, corridorZ));

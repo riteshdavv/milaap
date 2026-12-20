@@ -220,9 +220,10 @@ export function buildArchitecturalFloorPlanSvg({
   <text x="${(mapX(-30) + 11).toFixed(1)}" y="${(mapY(-8.5) - 8).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="600" fill="#3F3F46">BUFFET</text>
 
   <!-- Patio Heaters -->
-  <circle cx="${mapX(-22).toFixed(1)}" cy="${mapY(-2).toFixed(1)}" r="7" fill="#F59E0B" stroke="#18181B" stroke-width="1" />
-  <circle cx="${mapX(-22).toFixed(1)}" cy="${mapY(10).toFixed(1)}" r="7" fill="#F59E0B" stroke="#18181B" stroke-width="1" />
-  <circle cx="${mapX(-11).toFixed(1)}" cy="${mapY(13).toFixed(1)}" r="7" fill="#F59E0B" stroke="#18181B" stroke-width="1" />
+  <circle cx="${mapX(-23.4).toFixed(1)}" cy="${mapY(-4.5).toFixed(1)}" r="7" fill="#F59E0B" stroke="#18181B" stroke-width="1" />
+  <circle cx="${mapX(-17.8).toFixed(1)}" cy="${mapY(-4.5).toFixed(1)}" r="7" fill="#F59E0B" stroke="#18181B" stroke-width="1" />
+  <circle cx="${mapX(-23.4).toFixed(1)}" cy="${mapY(6.0).toFixed(1)}" r="7" fill="#F59E0B" stroke="#18181B" stroke-width="1" />
+  <circle cx="${mapX(-17.8).toFixed(1)}" cy="${mapY(6.0).toFixed(1)}" r="7" fill="#F59E0B" stroke="#18181B" stroke-width="1" />
 
   <!-- Royal Mandap & Stage -->
   <rect x="${stageX.toFixed(1)}" y="${stageY.toFixed(1)}" width="${stageW.toFixed(
