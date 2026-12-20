@@ -58,19 +58,37 @@ function runPythonSolver(repoRoot: string, problem: unknown): Promise<Record<str
   });
 }
 
+async function runLambdaSolver(
+  lambdaUrl: string,
+  problem: unknown
+): Promise<Record<string, unknown>> {
+  const res = await fetch(lambdaUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ problem }),
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(`Lambda solver error (${res.status}): ${text.slice(0, 300)}`);
+  }
+  return JSON.parse(text) as Record<string, unknown>;
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const problem = body.problem ?? body;
     const planVersion = Number(body.plan_version ?? 1);
-    const repoRoot = findMilaapRoot();
+    const lambdaUrl = process.env.SOLVER_LAMBDA_URL?.trim();
 
     const tValidateStart = performance.now();
     const guestCount = Array.isArray(problem?.guests) ? problem.guests.length : 0;
     const tableCount = Array.isArray(problem?.tables) ? problem.tables.length : 0;
     const validateMs = Math.max(1, Math.round(performance.now() - tValidateStart));
 
-    const result = await runPythonSolver(repoRoot, problem);
+    const result = lambdaUrl
+      ? await runLambdaSolver(lambdaUrl, problem)
+      : await runPythonSolver(findMilaapRoot(), problem);
     const solverMs = Math.round(
       Number((result.solver_metrics as { runtime_ms?: number } | undefined)?.runtime_ms ?? 0)
     );
