@@ -20,10 +20,38 @@ export type BuiltAccessRoute = {
   entranceDistM: number;
   stageDistM: number;
   returnDistM: number;
+  entranceClearanceM: number;
+  stageClearanceM: number;
+  returnClearanceM: number;
   entranceSteps: NavStep[];
   stageSteps: NavStep[];
   returnSteps: NavStep[];
 };
+
+const TABLE_CHAIR_RADIUS = 1.55;
+
+/** Compute real minimum corridor clearance (m) along the non-seat portion of a route. */
+function computeMinClearanceM(
+  curve: THREE.CatmullRomCurve3,
+  tables: VenueTable[]
+): number {
+  if (tables.length === 0) return 1.5;
+  const tablePositions = tables.map((t) => tableToWorldPosition(t));
+  let minHalfClearance = Infinity;
+  const samples = 40;
+  for (let i = 6; i <= samples - 2; i++) {
+    const pt = curve.getPointAt(i / samples);
+    for (const [wx, , wz] of tablePositions) {
+      const dist = Math.hypot(pt.x - wx, pt.z - wz) - TABLE_CHAIR_RADIUS;
+      if (dist < minHalfClearance) {
+        minHalfClearance = dist;
+      }
+    }
+  }
+  if (!Number.isFinite(minHalfClearance)) return 1.5;
+  // Total corridor width between opposing table edges
+  return Number(Math.max(0.9, minHalfClearance * 2).toFixed(1));
+}
 
 export function buildRouteCurve(points: THREE.Vector3[]): THREE.CatmullRomCurve3 {
   return new THREE.CatmullRomCurve3(points, false, "catmullrom", 0.12);
@@ -105,13 +133,17 @@ export function buildAccessRoutes({
 
     const toStageCurve = buildRouteCurve([
       ...exitFromSeatPts,
-      new THREE.Vector3(aisleX, 0, -15.5),
-      new THREE.Vector3(0, 0, -15.5),
+      new THREE.Vector3(aisleX, 0, -10.8),
+      new THREE.Vector3(-2.8, 0, -10.8),
+      new THREE.Vector3(-2.8, 0.24, -12.4),
+      new THREE.Vector3(-2.8, 0.48, -13.8),
     ]);
 
     const toReturnCurve = buildRouteCurve([
-      new THREE.Vector3(0, 0, -15.5),
-      new THREE.Vector3(aisleX, 0, -15.5),
+      new THREE.Vector3(-2.8, 0.48, -13.8),
+      new THREE.Vector3(-2.8, 0.24, -12.4),
+      new THREE.Vector3(-2.8, 0, -10.8),
+      new THREE.Vector3(aisleX, 0, -10.8),
       ...[...exitFromSeatPts].reverse(),
     ]);
 
@@ -125,6 +157,9 @@ export function buildAccessRoutes({
       entranceDistM: Math.round(toEntranceCurve.getLength()),
       stageDistM: Math.round(toStageCurve.getLength()),
       returnDistM: Math.round(toReturnCurve.getLength()),
+      entranceClearanceM: computeMinClearanceM(toEntranceCurve, tables),
+      stageClearanceM: computeMinClearanceM(toStageCurve, tables),
+      returnClearanceM: computeMinClearanceM(toReturnCurve, tables),
       entranceSteps: [
         { at: 0, icon: "start", instruction: `Depart ${table.label} (${guest.name})` },
         { at: 0.16, icon: wx <= 0 ? "right" : "left", instruction: `Merge onto ${aisleLabel}` },
@@ -151,25 +186,31 @@ export function buildAccessRoutes({
     new THREE.Vector3(0, 0, 22.5),
     new THREE.Vector3(0, 0, 17.4),
     new THREE.Vector3(-11.2, 0, 17.4),
-    new THREE.Vector3(-11.2, 0, -15.5),
-    new THREE.Vector3(0, 0, -15.5),
+    new THREE.Vector3(-11.2, 0, -10.8),
+    new THREE.Vector3(-2.8, 0, -10.8),
+    new THREE.Vector3(-2.8, 0.24, -12.4),
+    new THREE.Vector3(-2.8, 0.48, -13.8),
   ]);
 
   const toEntranceCurve = buildRouteCurve([
-    new THREE.Vector3(0, 0, -15.5),
-    new THREE.Vector3(11.2, 0, -15.5),
+    new THREE.Vector3(-2.8, 0.48, -13.8),
+    new THREE.Vector3(11.2, 0, -10.8),
     new THREE.Vector3(11.2, 0, 17.4),
     new THREE.Vector3(0, 0, 17.4),
     new THREE.Vector3(0, 0, 22.5),
   ]);
 
   const toReturnCurve = buildRouteCurve([
-    new THREE.Vector3(0, 0, -15.5),
-    new THREE.Vector3(-11.2, 0, -15.5),
-    new THREE.Vector3(-11.2, 0, 17.0),
-    new THREE.Vector3(0, 0, 17.0),
+    new THREE.Vector3(-2.8, 0.48, -13.8),
+    new THREE.Vector3(-2.8, 0.24, -12.4),
+    new THREE.Vector3(-2.8, 0, -10.8),
+    new THREE.Vector3(-11.2, 0, -10.8),
+    new THREE.Vector3(-11.2, 0, 17.4),
+    new THREE.Vector3(0, 0, 17.4),
     new THREE.Vector3(0, 0, 22.5),
   ]);
+
+  const stageClearanceM = computeMinClearanceM(toStageCurve, tables);
 
   return {
     guest: null,
@@ -181,9 +222,12 @@ export function buildAccessRoutes({
     entranceDistM: Math.round(toEntranceCurve.getLength()),
     stageDistM: Math.round(toStageCurve.getLength()),
     returnDistM: Math.round(toReturnCurve.getLength()),
+    entranceClearanceM: computeMinClearanceM(toEntranceCurve, tables),
+    stageClearanceM,
+    returnClearanceM: computeMinClearanceM(toReturnCurve, tables),
     stageSteps: [
       { at: 0, icon: "start", instruction: "Enter via Main Entrance Ramp" },
-      { at: 0.15, icon: "left", instruction: "Follow Left Clear Corridor (1.5m wide)" },
+      { at: 0.15, icon: "left", instruction: `Follow Left Clear Corridor (${stageClearanceM}m clear)` },
       { at: 0.78, icon: "right", instruction: "Turn toward Mandap Stage" },
       { at: 0.94, icon: "arrive", instruction: "Arrived at Mandap Stage" },
     ],

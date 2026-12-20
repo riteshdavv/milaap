@@ -45,20 +45,35 @@ export function validateSeatingClient(
     guestsByTable.set(a.table_id, list);
   }
 
-  // Hard zone rules
+  // Hard zone & table rules
   const reqZones = new Map<string, Set<string>>();
   const avoidZones = new Map<string, Set<string>>();
+  const reqTables = new Map<string, Set<string>>();
+  const avoidTables = new Map<string, Set<string>>();
   for (const con of constraints) {
-    if (!con.enabled || con.priority !== "hard" || !con.zone) continue;
+    if (!con.enabled || con.priority !== "hard") continue;
     for (const gid of con.guest_ids) {
-      if (con.type === "prefer_zone") {
-        const s = reqZones.get(gid) ?? new Set<string>();
-        s.add(con.zone);
-        reqZones.set(gid, s);
-      } else if (con.type === "avoid_zone") {
-        const s = avoidZones.get(gid) ?? new Set<string>();
-        s.add(con.zone);
-        avoidZones.set(gid, s);
+      if (con.zone) {
+        if (con.type === "prefer_zone") {
+          const s = reqZones.get(gid) ?? new Set<string>();
+          s.add(con.zone);
+          reqZones.set(gid, s);
+        } else if (con.type === "avoid_zone") {
+          const s = avoidZones.get(gid) ?? new Set<string>();
+          s.add(con.zone);
+          avoidZones.set(gid, s);
+        }
+      }
+      if (con.table_id) {
+        if (con.type === "assign_table") {
+          const s = reqTables.get(gid) ?? new Set<string>();
+          s.add(con.table_id);
+          reqTables.set(gid, s);
+        } else if (con.type === "avoid_table") {
+          const s = avoidTables.get(gid) ?? new Set<string>();
+          s.add(con.table_id);
+          avoidTables.set(gid, s);
+        }
       }
     }
   }
@@ -112,6 +127,25 @@ export function validateSeatingClient(
           tableId: tid,
           guestIds: [gid],
           message: `${g.name} must avoid zone ${table.zone}.`,
+        });
+      }
+
+      const reqTable = reqTables.get(gid);
+      if (reqTable && !reqTable.has(tid)) {
+        pushViolation({
+          rule: "assign_table",
+          tableId: tid,
+          guestIds: [gid],
+          message: `${g.name} is assigned to ${Array.from(reqTable).join("/")}.`,
+        });
+      }
+      const avoidTable = avoidTables.get(gid);
+      if (avoidTable && avoidTable.has(tid)) {
+        pushViolation({
+          rule: "avoid_table",
+          tableId: tid,
+          guestIds: [gid],
+          message: `${g.name} must avoid ${table.label}.`,
         });
       }
 

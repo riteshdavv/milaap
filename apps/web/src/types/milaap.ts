@@ -43,9 +43,17 @@ export type VenueTable = {
 export type ConstraintRule = {
   constraint_id: string;
   event_id?: string;
-  type: "cannot_share_table" | "must_share_table" | "prefer_zone" | "avoid_zone" | "prefer_near";
+  type:
+    | "cannot_share_table"
+    | "must_share_table"
+    | "prefer_zone"
+    | "avoid_zone"
+    | "prefer_near"
+    | "assign_table"
+    | "avoid_table";
   guest_ids: string[];
   zone?: ZoneType;
+  table_id?: string;
   priority: "hard" | "soft";
   source: "manual" | "ai_assisted" | "imported";
   enabled: boolean;

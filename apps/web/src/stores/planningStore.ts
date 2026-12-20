@@ -12,11 +12,15 @@ import {
 } from "@/lib/validateSeatingClient";
 import { tableToWorldPosition } from "@/lib/venueCoords";
 
+export type LateRsvpGuestInput = {
+  name: string;
+  requiresAccessible: boolean;
+};
+
 export type LateRsvpInput = {
   groupName: string;
-  guestNames: string[];
+  guests: LateRsvpGuestInput[];
   warmth: "low" | "medium" | "high";
-  requiresAccessible: boolean;
   mustSitTogether: boolean;
 };
 
@@ -200,17 +204,19 @@ export const usePlanningStore = create<PlanningState>((set, get) => ({
       return g;
     });
 
-    const defaultNames = [
-      "Bua Ji (Late RSVP)",
-      "Fufa Ji (Late RSVP)",
-      "Riya Kapoor (Late RSVP)",
-      "Karan Kapoor (Late RSVP)",
-      "Aanya Kapoor (Late RSVP)",
+    const defaultGuests: LateRsvpGuestInput[] = [
+      { name: "Bua Ji (Late RSVP)", requiresAccessible: false },
+      { name: "Fufa Ji (Late RSVP)", requiresAccessible: false },
+      { name: "Riya Kapoor (Late RSVP)", requiresAccessible: false },
+      { name: "Karan Kapoor (Late RSVP)", requiresAccessible: false },
+      { name: "Aanya Kapoor (Late RSVP)", requiresAccessible: false },
     ];
-    const guestNames =
-      input?.guestNames && input.guestNames.length > 0
-        ? input.guestNames.map((n) => n.trim()).filter(Boolean)
-        : defaultNames;
+    const parsedGuests =
+      input?.guests && input.guests.length > 0
+        ? input.guests
+            .map((g) => ({ name: g.name.trim(), requiresAccessible: g.requiresAccessible }))
+            .filter((g) => Boolean(g.name))
+        : defaultGuests;
 
     const existingLateCount = state.guests.filter((g) => g.group_id.startsWith("family_late_rsvp")).length;
     const rawGroup = input?.groupName?.trim()
@@ -221,19 +227,18 @@ export const usePlanningStore = create<PlanningState>((set, get) => ({
     const groupId = rawGroup || "family_late_rsvp";
 
     const startIdx = state.guests.length + 1;
-    const lateIds = guestNames.map((_, idx) => `gst_${startIdx + idx}`);
+    const lateIds = parsedGuests.map((_, idx) => `gst_${startIdx + idx}`);
     const warmth = input?.warmth ?? "high";
-    const requiresAccessible = input?.requiresAccessible ?? false;
     const mustSitTogether = input?.mustSitTogether ?? true;
 
     const lateGuests: Guest[] = lateIds.map((gid, idx) => ({
       guest_id: gid,
       event_id: state.eventId,
-      name: guestNames[idx],
+      name: parsedGuests[idx].name,
       group_id: groupId,
       accessibility: {
-        requires_accessible_table: requiresAccessible,
-        requires_clear_route: requiresAccessible,
+        requires_accessible_table: parsedGuests[idx].requiresAccessible,
+        requires_clear_route: parsedGuests[idx].requiresAccessible,
       },
       preferences: { warmth, stage_visibility: "medium" },
       relationships: { must_sit_with: [], cannot_sit_with: [], prefer_near: [] },
@@ -257,7 +262,21 @@ export const usePlanningStore = create<PlanningState>((set, get) => ({
 
     const nextGuests = [...updatedGuests, ...lateGuests];
     set({ guests: nextGuests, constraints: nextConstraints });
-    return get().runSolve({ guests: nextGuests, constraints: nextConstraints });
+    const res = await get().runSolve({ guests: nextGuests, constraints: nextConstraints });
+    if (res && (res.status === "OPTIMAL" || res.status === "FEASIBLE")) {
+      const lateIdSet = new Set(lateIds);
+      const seatedTables = Array.from(
+        new Set(
+          res.assignments
+            .filter((a) => lateIdSet.has(a.guest_id))
+            .map((a) => a.table_id)
+        )
+      );
+      if (seatedTables.length > 0) {
+        set({ highlightedTableIds: seatedTables });
+      }
+    }
+    return res;
   },
 
   moveOrSwapGuest: (sourceGuestId, targetTableId, targetGuestId) => {

@@ -14,6 +14,7 @@ type ExperienceState = {
   activeDrawer: "none" | "guests" | "assistant" | "reopt" | "architecture";
   showHeatmap: boolean;
   hasSeenWinterWalkthrough: boolean;
+  inspectHintDismissed: boolean;
   navPlaying: boolean;
   navTarget: "stage" | "return" | "entrance";
   navProgress: number;
@@ -21,6 +22,7 @@ type ExperienceState = {
   setCameraMode: (mode: CameraMode) => void;
   setVenueMode: (mode: VenueOverlayMode) => void;
   markWinterWalkthroughSeen: () => void;
+  dismissInspectHint: () => void;
   setTransitioning: (val: boolean) => void;
   enterVenue: () => void;
   inspectTable: (tableId: string) => void;
@@ -46,6 +48,7 @@ export const useExperienceStore = create<ExperienceState>((set) => ({
   activeDrawer: "none",
   showHeatmap: true,
   hasSeenWinterWalkthrough: false,
+  inspectHintDismissed: false,
   navPlaying: false,
   navTarget: "stage",
   navProgress: 0,
@@ -59,6 +62,7 @@ export const useExperienceStore = create<ExperienceState>((set) => ({
       ...(venueMode !== "accessibility" ? { navPlaying: false, navProgress: 0 } : {}),
     }),
   markWinterWalkthroughSeen: () => set({ hasSeenWinterWalkthrough: true }),
+  dismissInspectHint: () => set({ inspectHintDismissed: true }),
   setTransitioning: (isTransitioning) => set({ isTransitioning }),
 
   enterVenue: () =>
