@@ -117,6 +117,48 @@ function AisleCandleLantern({ position }: { position: [number, number, number] }
   );
 }
 
+function MandapRamp({ position }: { position: [number, number, number] }) {
+  // Gentle 1:6 slope rising from y=0 (front, z=+1.4) up to y=0.44 (stage deck, z=-1.4)
+  const length = 2.8;
+  const height = 0.44;
+  const slopeAngle = Math.atan2(height, length);
+  const slopeLen = Math.hypot(length, height);
+
+  return (
+    <group position={position}>
+      {/* Solid marble ramp wedge base */}
+      <mesh position={[0, height / 2, 0]} rotation={[slopeAngle, 0, 0]} receiveShadow castShadow>
+        <boxGeometry args={[1.6, 0.08, slopeLen]} />
+        <meshStandardMaterial color="#EFE6D8" roughness={0.35} metalness={0.08} />
+      </mesh>
+      {/* Crimson velvet non-slip runner strip */}
+      <mesh position={[0, height / 2 + 0.044, 0]} rotation={[slopeAngle, 0, 0]} receiveShadow>
+        <boxGeometry args={[1.22, 0.015, slopeLen - 0.06]} />
+        <meshStandardMaterial color="#8B2635" roughness={0.85} />
+      </mesh>
+      {/* Brass handrails on both sides */}
+      {[-0.78, 0.78].map((rx) => (
+        <group key={`ramp-rail-${rx}`} position={[rx, 0, 0]}>
+          {/* Front & rear posts */}
+          <mesh position={[0, 0.36, 1.25]}>
+            <cylinderGeometry args={[0.03, 0.035, 0.72, 8]} />
+            <meshStandardMaterial color="#D4AF6A" metalness={0.85} roughness={0.22} />
+          </mesh>
+          <mesh position={[0, 0.58, -1.25]}>
+            <cylinderGeometry args={[0.03, 0.035, 1.16, 8]} />
+            <meshStandardMaterial color="#D4AF6A" metalness={0.85} roughness={0.22} />
+          </mesh>
+          {/* Sloped top handrail bar */}
+          <mesh position={[0, 0.72 + height / 2, 0]} rotation={[slopeAngle, 0, 0]}>
+            <boxGeometry args={[0.05, 0.04, slopeLen]} />
+            <meshStandardMaterial color="#D4AF6A" metalness={0.85} roughness={0.22} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
 function FloralUrn({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
@@ -529,8 +571,9 @@ export function VenueEnvironment() {
         </mesh>
       </group>
 
-      {/* Royal Indian Mandap Stage (Blender GLB) */}
+      {/* Royal Indian Mandap Stage (Blender GLB) + Accessible Wheelchair Ramp */}
       <BlenderMandapStage position={[0, 0, -15.5]} />
+      <MandapRamp position={[-2.8, 0, -12.4]} />
       {cameraMode === "overview" && (
         <Html position={[0, 2.5, -15.5]} center style={{ pointerEvents: "none" }}>
           <div className="px-3 py-1 rounded-full bg-midnight/85 border border-champagne/50 text-champagne text-[11px] tracking-[0.2em] uppercase whitespace-nowrap">

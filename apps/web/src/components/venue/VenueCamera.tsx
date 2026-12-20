@@ -62,9 +62,10 @@ export function VenueCamera() {
   const introSwoopPlayedRef = useRef(false);
   const driftStartTimeRef = useRef<number | null>(null);
 
-  // Escape key returns to overview
+  // Escape key returns to overview (unless Access mode Maps handler owns Escape)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (useExperienceStore.getState().venueMode === "accessibility") return;
       if (e.key === "Escape" && cameraMode === "inspection" && !isTransitioning) {
         returnToOverview();
       }
@@ -353,7 +354,7 @@ export function VenueCamera() {
       camera.position,
       {
         x: pt.x - tangent.x * 4.6,
-        y: 2.5,
+        y: pt.y + 2.5,
         z: pt.z - tangent.z * 4.6,
         duration: 1.0,
         ease: "power2.inOut",
@@ -363,7 +364,7 @@ export function VenueCamera() {
       controls.target,
       {
         x: lookPt.x,
-        y: 0.9,
+        y: lookPt.y + 0.9,
         z: lookPt.z,
         duration: 1.0,
         ease: "power2.inOut",
@@ -399,8 +400,8 @@ export function VenueCamera() {
       const pt = curve.getPointAt(nextP);
       const lookPt = curve.getPointAt(Math.min(1, nextP + 0.09));
       const tangent = curve.getTangentAt(nextP);
-      const desiredCam = new THREE.Vector3(pt.x - tangent.x * 4.6, 2.5, pt.z - tangent.z * 4.6);
-      const desiredTarget = new THREE.Vector3(lookPt.x, 0.9, lookPt.z);
+      const desiredCam = new THREE.Vector3(pt.x - tangent.x * 4.6, pt.y + 2.5, pt.z - tangent.z * 4.6);
+      const desiredTarget = new THREE.Vector3(lookPt.x, lookPt.y + 0.9, lookPt.z);
 
       const lerpAlpha = Math.min(1, delta * 4.2);
       camera.position.lerp(desiredCam, lerpAlpha);

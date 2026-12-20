@@ -1,10 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
+import * as THREE from "three";
+import { Accessibility, Lock } from "lucide-react";
 import type { Assignment, Guest, VenueTable } from "@/types/milaap";
 import { tableToWorldPosition } from "@/lib/venueCoords";
 import { useExperienceStore } from "@/stores/experienceStore";
+import { usePlanningStore } from "@/stores/planningStore";
+import { useDialogueStore } from "@/stores/dialogueStore";
 
 type Props = {
   table: VenueTable;
@@ -22,9 +27,33 @@ export function TableGroup({ table, assignments, guestMap, isHighlighted }: Prop
   const isTransitioning = useExperienceStore((s) => s.isTransitioning);
   const scene = useExperienceStore((s) => s.scene);
   const inspectTable = useExperienceStore((s) => s.inspectTable);
+  const inspectHintDismissed = useExperienceStore((s) => s.inspectHintDismissed);
+  const dismissInspectHint = useExperienceStore((s) => s.dismissInspectHint);
+  const planVersion = usePlanningStore((s) => s.planVersion);
+  const dialogueActive = useDialogueStore((s) => s.active);
+
+  const pulseRingRef = useRef<THREE.Mesh>(null);
 
   const isSelected = selectedTableId === table.table_id;
   const worldPos = useMemo(() => tableToWorldPosition(table), [table]);
+  const isHintTargetTable =
+    Math.abs(worldPos[0] + 20.6) < 0.3 && Math.abs(worldPos[2] + 7.2) < 0.3;
+  const showTableHint =
+    isHintTargetTable &&
+    planVersion > 0 &&
+    !dialogueActive &&
+    cameraMode !== "inspection" &&
+    venueMode !== "accessibility" &&
+    !inspectHintDismissed;
+
+  useFrame(({ clock }) => {
+    if (!showTableHint || !pulseRingRef.current) return;
+    const t = (clock.elapsedTime * 0.75) % 1;
+    const s = 1 + t * 0.95;
+    pulseRingRef.current.scale.set(s, s, 1);
+    const mat = pulseRingRef.current.material as THREE.MeshBasicMaterial;
+    mat.opacity = (1 - t) * 0.8;
+  });
   const occupiedCount = assignments.length;
 
   const ringColor = isSelected
@@ -136,7 +165,10 @@ export function TableGroup({ table, assignments, guestMap, isHighlighted }: Prop
       {seatLabels.map(({ seatNumber, x, y, z, rotY, guest }) => {
         const isLate = guest?.group_id?.startsWith("family_late_rsvp");
         const isLocked = Boolean(guest?.locked_table_id);
-        const isAcc = Boolean(guest?.accessibility?.requires_accessible_table);
+        const isAcc = Boolean(
+          guest?.accessibility?.requires_accessible_table ||
+            guest?.accessibility?.requires_clear_route
+        );
         const borderClass = !guest
           ? "border-zinc-500/70"
           : isLate
@@ -164,8 +196,16 @@ export function TableGroup({ table, assignments, guestMap, isHighlighted }: Prop
             <span className="max-w-[155px] truncate font-semibold tracking-tight">
               {guest ? guest.name : "Open Seat"}
             </span>
-            {isLocked && <span className="text-amber-300 text-xs">🔒</span>}
-            {isAcc && <span className="text-sky-300 text-xs">♿</span>}
+            {isLocked && (
+              <span className="inline-flex items-center justify-center rounded bg-amber-300/15 p-0.5 text-amber-300 shrink-0">
+                <Lock className="w-3.5 h-3.5" />
+              </span>
+            )}
+            {isAcc && (
+              <span className="inline-flex items-center justify-center rounded bg-sky-400/20 p-0.5 text-sky-300 shrink-0">
+                <Accessibility className="w-3.5 h-3.5" />
+              </span>
+            )}
           </div>
         );
 
@@ -201,6 +241,35 @@ export function TableGroup({ table, assignments, guestMap, isHighlighted }: Prop
           </group>
         );
       })}
+
+      {/* Repeating Left-Side Pointer Hint on a Left-Wing Table */}
+      {showTableHint && (
+        <>
+          <mesh ref={pulseRingRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.08, 0]}>
+            <ringGeometry args={[1.65, 1.92, 32]} />
+            <meshBasicMaterial color="#FCD34D" transparent opacity={0.8} depthWrite={false} />
+          </mesh>
+          <Html position={[0, 2.2, 0]} center style={{ pointerEvents: "auto" }}>
+            <div className="flex flex-col items-center animate-bounce select-none">
+              <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-300 text-zinc-950 text-xs font-bold whitespace-nowrap shadow-[0_10px_30px_rgba(0,0,0,0.6)] border border-amber-100">
+                <span>Click any table to inspect 3D view</span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    dismissInspectHint();
+                  }}
+                  aria-label="Dismiss table inspect hint"
+                  className="ml-0.5 px-1 rounded hover:bg-zinc-950/15 text-zinc-900 font-bold leading-none"
+                >
+                  ×
+                </button>
+              </div>
+              <span className="w-3 h-3 rotate-45 bg-amber-300 -mt-1.5 border-r border-b border-amber-100/60" />
+            </div>
+          </Html>
+        </>
+      )}
     </group>
   );
 }

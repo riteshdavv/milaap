@@ -36,8 +36,8 @@ function buildFlatRibbonGeometry(
     const nx = -tz / len;
     const nz = tx / len;
 
-    positions.push(p.x + nx * halfW, y, p.z + nz * halfW);
-    positions.push(p.x - nx * halfW, y, p.z - nz * halfW);
+    positions.push(p.x + nx * halfW, p.y + y, p.z + nz * halfW);
+    positions.push(p.x - nx * halfW, p.y + y, p.z - nz * halfW);
 
     const u = accumLen / 1.1;
     uvs.push(u, 0);
@@ -103,17 +103,39 @@ function MapsLocationDot({ position }: { position: [number, number, number] }) {
 
   return (
     <group position={position}>
-      <mesh ref={haloRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]}>
+      {/* Pulsing accuracy halo (drawn beneath the crisp white border) */}
+      <mesh ref={haloRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]} renderOrder={8}>
         <circleGeometry args={[0.75, 32]} />
-        <meshBasicMaterial color="#60A5FA" transparent opacity={0.3} depthWrite={false} />
+        <meshBasicMaterial
+          color="#3B82F6"
+          transparent
+          opacity={0.28}
+          depthWrite={false}
+          polygonOffset
+          polygonOffsetFactor={-6}
+        />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]}>
-        <circleGeometry args={[0.38, 32]} />
-        <meshBasicMaterial color="#FFFFFF" />
+      {/* Subtle outer shadow rim so the white border pops against white marble */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]} renderOrder={9}>
+        <circleGeometry args={[0.44, 32]} />
+        <meshBasicMaterial
+          color="#0F172A"
+          transparent
+          opacity={0.35}
+          depthWrite={false}
+          polygonOffset
+          polygonOffsetFactor={-6}
+        />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.009, 0]}>
+      {/* Crisp pure-white border ring */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.014, 0]} renderOrder={10}>
+        <circleGeometry args={[0.39, 32]} />
+        <meshBasicMaterial color="#FFFFFF" polygonOffset polygonOffsetFactor={-7} />
+      </mesh>
+      {/* Solid Maps blue center dot */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]} renderOrder={11}>
         <circleGeometry args={[0.27, 32]} />
-        <meshBasicMaterial color="#1A73E8" />
+        <meshBasicMaterial color="#1A73E8" polygonOffset polygonOffsetFactor={-8} />
       </mesh>
     </group>
   );
@@ -167,7 +189,7 @@ export function WheelchairRoutePath() {
         ? routeData.toReturnCurve
         : routeData.toEntranceCurve;
   const dotPt = activeCurve.getPointAt(Math.min(1, Math.max(0, navProgress)));
-  const dotPos: [number, number, number] = [dotPt.x, 0.13, dotPt.z];
+  const dotPos: [number, number, number] = [dotPt.x, dotPt.y + 0.13, dotPt.z];
 
   return (
     <group>
@@ -228,7 +250,7 @@ export function WheelchairRoutePath() {
         </div>
       </Html>
 
-      <Html position={[0, 1.05, -15.5]} center style={{ pointerEvents: "none" }}>
+      <Html position={[-2.8, 1.45, -13.8]} center style={{ pointerEvents: "none" }}>
         <div className="px-3 py-1 rounded-full bg-zinc-950/95 text-white text-xs font-semibold whitespace-nowrap shadow-[0_4px_14px_rgba(0,0,0,0.55)] border border-white/20 flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
           <span>Mandap Stage · {routeData.stageDistM}m</span>
