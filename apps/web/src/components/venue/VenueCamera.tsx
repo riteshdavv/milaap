@@ -101,7 +101,9 @@ export function VenueCamera() {
       lookAtPos.set(0, 0, 0);
       nextFov = 44;
     } else if (cameraMode === "inspection" && selectedTableId) {
-      const tbl = tables.find((t) => t.table_id === selectedTableId);
+      const tbl = usePlanningStore
+        .getState()
+        .tables.find((t) => t.table_id === selectedTableId);
       if (tbl) {
         const [wx, , wz] = tableToWorldPosition(tbl);
         targetPos.set(wx + 1.0, 3.3, wz + 4.8);
@@ -186,7 +188,7 @@ export function VenueCamera() {
       tl.kill();
       controls.enableDamping = prevDamping;
     };
-  }, [camera, cameraMode, selectedTableId, tables, setTransitioning]);
+  }, [camera, cameraMode, selectedTableId, setTransitioning]);
 
   // Sync 3D camera beats to active story dialogue lines
   useEffect(() => {
