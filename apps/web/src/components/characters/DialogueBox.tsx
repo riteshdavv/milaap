@@ -43,7 +43,7 @@ const STORY_HIGHLIGHTS = [
 function renderHighlightedText(text: string) {
   if (!text) return null;
   const escaped = STORY_HIGHLIGHTS.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const regex = new RegExp(`(${escaped.join("|")})`, "gi");
+  const regex = new RegExp(`\\b(${escaped.join("|")})\\b`, "gi");
   const parts = text.split(regex);
   return parts.map((part, idx) => {
     const isMatch = STORY_HIGHLIGHTS.some((h) => h.toLowerCase() === part.toLowerCase());

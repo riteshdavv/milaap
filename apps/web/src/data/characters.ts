@@ -151,23 +151,39 @@ export function buildPostReoptDialogue({
   assignments,
   movedGuests,
   unchangedGuests,
+  groupName,
+  guestCount,
+  wheelchairGuestNames = [],
+  newGuestStartIndex,
 }: {
   planVersion: number;
   tables: VenueTable[];
   assignments: Assignment[];
   movedGuests: number;
   unchangedGuests: number;
+  groupName?: string;
+  guestCount?: number;
+  wheelchairGuestNames?: string[];
+  newGuestStartIndex?: number;
 }): DialogueLine[] {
   const tableMap = new Map(tables.map((t) => [t.table_id, t]));
-  const lateAssignment = assignments.find((a) => a.guest_id === "gst_401");
+  const targetGuestId = newGuestStartIndex ? `gst_${newGuestStartIndex}` : "gst_401";
+  const lateAssignment = assignments.find((a) => a.guest_id === targetGuestId);
   const lateTable = lateAssignment ? tableMap.get(lateAssignment.table_id) : undefined;
+
+  const cleanGroup = (groupName || "Late-RSVP family").replace(/\s*\(Late RSVP\)\s*$/i, "").trim();
+  const count = guestCount ?? 5;
+  const wheelchairNote =
+    wheelchairGuestNames.length > 0
+      ? ` Wheelchair access & a clear route are locked in for ${wheelchairGuestNames.join(", ")}.`
+      : "";
 
   return [
     {
       id: "reopt-01",
       characterId: "ananya",
       expression: "happy",
-      text: `Done! The 5 Kapoor family guests are all seated together at ${lateTable?.label ?? "their new table"}. Dada Ji, Dadi Ji, and Uncle Raj stayed locked in place.`,
+      text: `Done! All ${count} guest${count === 1 ? "" : "s"} from ${cleanGroup} are seated at ${lateTable?.label ?? "their new table"}.${wheelchairNote} Dada Ji, Dadi Ji, and Uncle Raj stayed right where they were.`,
       next: "reopt-02",
     },
     {
